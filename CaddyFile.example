@@ -1,0 +1,9 @@
+# Example of how to setup the CaddyFile
+photos.example.com {
+    bind 100.x.x.x  # Tailscale interface only
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}   # DNS-01
+        resolvers 1.1.1.1
+    }
+    reverse_proxy 127.0.0.1:2283
+}

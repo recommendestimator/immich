@@ -3,23 +3,24 @@
 This MD file serves to explain how all the scripts in this directory works, how the backup system operates, and how to properly recover Immich (both from the local & remote mirror).
 
 ### Basic Idea
-The backup philosphy is a 3-2-1 tiered backup system:
+The script makes a local copy on-disk, plus an offsite mirror. Nightly at 03:00, ~1h after Immich's own DB dump.
 
-1) The internal backup system, that Immich auto-makes.
-2) The internal mirror, that `backup-immich.sh` makes to `/mnt/immich-backup/[DATA]`.
-3) The remote mirror, in Proton Drive, that backs up the local mirror to `Personal/Immich-Backups/restic-repo/[DATA]` (in Proton Drive).
+    /dev/sda1  /mnt/immich-hdd/library          live library
+                    │  restic backup
+                    ▼
+    /dev/sda2  /mnt/immich-backup/restic-repo   local repo (30d / 12w / 12m)
+                    │  rclone sync
+                    ▼
+               proton:.../restic-repo           offsite copy
 
-```
-/mnt/immich-hdd/library     LIVE DATA   (sda1, Immich UPLOAD_LOCATION)
-        │  `restic backup` (nightly)
-        ▼
-/mnt/immich-backup/restic-repo   LOCAL REPO  (sda2, 30d/12w/12m snapshots)
-        │  `rclone sync` via `rclone-sync.py` (nightly)
-        ▼
-proton:Personal/Immich-Backups/restic-repo   OFFSITE (byte-identical repo copy)
-```
+#### DISCLAIMER
+The local copy is part of a partition of the same physical drive. This implies the following:
 
-Both the 2nd & 3rd tier backups hold the same exact content. Therefore recovery from either mirrors is achievable (for data-loss/disaster scenarios). The 1st tier backup is only if the Immich instance internal metadata gets corrupted.
+- The restic repo covers **logical** loss: accidental deletion, corruption, a bad
+  Immich migration.
+- Proton Drive is the **only** copy that survives physical drive failure.
+
+This is why the backup script make extra sure to abort if smth looks wrong w/ the drive. If the drive is un-mounted, and rclone starts syncing w/ nothing, the remote mirror gets wiped.
 
 ### Contents of this Directory
 | File | Purpose |
