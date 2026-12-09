@@ -1,0 +1,14 @@
+2026/12/09 09:18:47 INFO  : Starting transaction limiter: max 12 transactions/s with burst 1
+2026/12/09 09:19:01 INFO  : snapshots/f4c030e0...: Copied (new)
+2026/12/09 09:19:03 INFO  : index/21fd40fa...: Copied (new)
+2026/12/09 09:19:17 INFO  : data/04/0403e8c9...: Copied (new)
+...
+2026/12/09 09:19:24 INFO  : 
+Transferred:   	  134.246 MiB / 255.678 MiB, 53%, 5.379 MiB/s, ETA 22s
+Checks:               736 / 736, 100%, Listed 2281
+Transferred:            6 / 17, 35%
+Elapsed time:        30.0s
+[watchdog]    0.13 GiB | files 6 | listed 2281 | stall     0s
+Transferring:
+data/08/08bb73ca...:100% / 16.590 MiB, 2.370 MiB/s, 0s
+...

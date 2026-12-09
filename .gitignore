@@ -6,7 +6,7 @@ postgres/
 
 # Backups and Logs
 Backups/
-watchdog-logs/
+Backups/watchdog-logs/
 *.log
 
 # OS files

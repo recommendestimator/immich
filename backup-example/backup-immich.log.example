@@ -1,0 +1,17 @@
+2026-12-09 09:32:31 restic backup start
+using parent snapshot f4c030e0
+Files:           0 new,     0 changed, 13099 unmodified
+Dirs:            0 new,     0 changed, 15457 unmodified
+Added to the repository: 0 B   (0 B   stored)
+processed 13099 files, 126.327 GiB in 0:10
+snapshot a68b6ac0 saved
+Applying Policy: keep 30 daily, 12 weekly, 12 monthly snapshots
+keep 2 snapshots:
+...
+2026-12-09 09:32:42 local phase done
+2026-12-09 09:32:42 remote sync start
+[watchdog] === attempt 1/8 ===
+[watchdog]    0.00 GiB | files 1 | listed 2425 | stall     0s
+[watchdog] SYNC COMPLETE (/home/user/path/to/backup-dir/watchdog-logs/rclone-try1-20261209-093242.log)
+2026-12-09 09:36:24 remote sync OK
+2026-12-09 09:36:26 DONE
