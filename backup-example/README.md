@@ -1,5 +1,4 @@
 # Immich Backup Script
-## Om Khadka, 12/09/2026
 This MD file serves to explain how all the scripts in this directory works, how the backup system operates, and how to properly recover Immich (both from the local & remote mirror).
 
 ### Basic Idea
