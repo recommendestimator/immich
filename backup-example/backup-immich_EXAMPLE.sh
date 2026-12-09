@@ -14,10 +14,10 @@ export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 #
 # VARS
 #
-LIBRARY=/path/to/immich/library
-REPO=/path/to/restic-repo
-BACKUP_DIR="$HOME/path/to/backup-dir"
-LOG="$BACKUP_DIR/backup-immich.log"
+LIBRARY_MOUNT=/path/to/immich-mount
+BACKUP_MOUNT=/path/to/backup-mount
+LIBRARY="$LIBRARY_MOUNT/library"
+REPO="$BACKUP_MOUNT/restic-repo"
 
 cd "$BACKUP_DIR"
 
@@ -38,10 +38,10 @@ flock -n 9 || { echo "already running"; exit 0; }
 
 # Make sure all local dirs we'll be reaching to can be seen.
 # NOTE: rclone will sync the local mirror to Proton Drive, so "sync-ing" nothing will lead to everything getting deleted in Proton Drive.
-mountpoint -q "$LIBRARY"    || { log "ERROR library not mounted"; exit 1; }
-mountpoint -q "$REPO"       || { log "ERROR backup not mounted";  exit 1; }
-[ -f "$LIBRARY/upload/.immich" ]  || { log "ERROR library marker gone"; exit 1; }
-[ -f "$REPO/.backup-target" ]     || { log "ERROR backup marker gone"; exit 1; }
+mountpoint -q "$LIBRARY_MOUNT" || { log "ERROR library not mounted"; exit 1; }
+mountpoint -q "$BACKUP_MOUNT"  || { log "ERROR backup not mounted";  exit 1; }
+[ -f "$LIBRARY/upload/.immich" ]      || { log "ERROR library marker gone"; exit 1; }
+[ -f "$BACKUP_MOUNT/.backup-target" ] || { log "ERROR backup marker gone"; exit 1; }
 
 # Don't perform a backup, if immich's DB dumps are stale. Basically, the backed up DB data is useless
 # If we don't have its corresponding DB dump data.
