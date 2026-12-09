@@ -1,0 +1,14 @@
+# Sensitive ENV vars
+.env
+
+# DB files
+postgres/
+
+# Backups and Logs
+Backups/
+watchdog-logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
