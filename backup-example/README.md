@@ -15,23 +15,30 @@ The script makes a local copy on-disk, plus an offsite mirror. Nightly at 03:00,
 #### DISCLAIMER
 The local copy is part of a partition of the same physical drive. This implies the following:
 
-- The restic repo covers **logical** loss: accidental deletion, corruption, a bad
-  Immich migration.
+- The restic repo covers **logical** loss.
+    - accidental deletion
+    - corruption
+    - a bad Immich migration.
 - Proton Drive is the **only** copy that survives physical drive failure.
 
-This is why the backup script make extra sure to abort if smth looks wrong w/ the drive. If the drive is un-mounted, and rclone starts syncing w/ nothing, the remote mirror gets wiped.
+This is why the backup script make extra sure to abort if smth looks wrong w/ the drive. If the drive is un-mounted, and rclone starts syncing w/ nothing, meaning the remote mirror gets wiped.
 
 ### Contents of this Directory
 | File | Purpose |
 |---|---|
-| `backup-immich.sh` | Orchestractor for the 2nd & 3rd tier backups. Runs as a cron job (3am daily). |
+| `backup-immich.sh` | Orchestractor for the backups. Runs as a cron job (3am daily). |
 | `rclone-sync.py` | Watch-dog script, based around `rclone sync` (stdlib-only Python, ideally run w/ `uv`). |
-| `backup-immich.log` | Main log (phase timestamps, restic output, watchdog summary) |
-| `watchdog-logs/` | Full rclone log per-sync attempt (`rclone-tryN-<timestamp>.log`) |
+| `backup-immich.log` | Main log (phase timestamps, `restic` output, watchdog summary) |
+| `watchdog-logs/` | Full `rclone` log per-sync attempt (`rclone-tryN-<timestamp>.log`) |
 
 ### How the Job Runs
-Cron (`crontab -l`): `0 3 * * * .../Backups/backup-immich.sh`; runs at 03:00 every night,
-~1 hour after the 2am Immich DB dump job runs (that dump goes to`library/backups/`).
+```bash
+crontab -l
+
+...
+0 3 * * * .../Backups/backup-immich.sh
+```
+- Runs at 03:00 every night, ~1 hour after the 2am Immich DB dump job runs (that dump goes to`library/backups/`).
 
 #### How the Backup Script Runs
 In order of what it does:
@@ -39,19 +46,19 @@ In order of what it does:
 1. **Guards** : flock (no overlap), both partitions mounted, marker files present (`library/upload/.immich`, `/mnt/immich-backup/.backup-target`),
     a DB dump newer than 48h exists. Any failure --> abort with an `ERROR` line, touch nothing.
 
-2. **Local backup** : `restic backup` of the library, excluding `thumbs/` and `encoded-video/` (regenerable caches). DB dumps inside `library/backups/` ARE included.
+2. **Local backup** : `restic backup` of the library, excluding `thumbs/` and `encoded-video/` (can be regenerated). DB dumps inside `library/backups/` ARE included.
 
 3. **Retention** : `restic forget --keep-daily 30 --keep-weekly 12 --keep-monthly 12` nightly; `restic prune --max-unused 20%` on Sundays only.
 
-4. **Remote sync** : `rclone-sync.py` mirrors the repo to Proton (uploads new packs, deletes pruned ones). Self-heals stalls (see Troubleshooting).
+4. **Remote sync** : `rclone-sync.py` mirrors the repo to Proton (uploads new packs, deletes pruned ones). `backup-immich.log` self-heals any stalls (see Troubleshooting).
 
 5. **Cleanup** : `rclone cleanup proton:` (empty Proton trash).
 
-Typical Elapsed Tim: **~5 minutes** when little changed. Scales with new data.
+Typical Elapsed Time: **~5 minutes**. If you do a bulk-upload a bunch of data onto Immich, may take **up to half a day**.
 
 ### Manual CMDs
 #### DISCLAMER
-Don't run these around 03:00 while cron may be active. The flock only protects the full script; a manual restic run can collide with it 
+Don't run these around 03:00, as cron may be active. The flock only protects the full script & a manual restic run can collide with it 
 (and the script's `restic unlock` clears locks, including ones a manual run holds).
 
 **Full pipeline (same as cron):**
@@ -115,9 +122,8 @@ rclone copy proton:Personal/Immich-Backups/restic-repo /mnt/immich-backup/restic
 #### Disaster: laptop dead too
 New machine: install `restic`, `rclone`, `uv`. Get the repo password from **Proton Pass** (the "restic repo password" item) if `pass` is gone; reconfigure the rclone Proton remote (Proton login + TOTP seed, also in Proton Pass). Then the drive-dead procedure above.
 
-#### After any file restore
+### After any file restore
 - Restore the matching DB dump from the snapshot's `backups/*.sql.gz` via Immich's restore-from-backup flow (`podman/podman-compose`, not `docker`).
-
 - Regenerate thumbnails/transcodes in Immich admin (they're excluded by design).
 
 ### Secrets
@@ -125,7 +131,7 @@ New machine: install `restic`, `rclone`, `uv`. Get the repo password from **Prot
 |---|---|---|
 | restic repo password | `pass show restic/repo-pass` + Proton Pass | **IRREPLACEABLE.** Both repo copies become unreadable. As a last-resort, this password should be in Proton Pass. |
 | rclone config password | `pass show rclone/config-pass` + Proton Pass | Re-run `rclone config`. |
-| Proton TOTP seed | rclone config + Proton Pass | Needed to rebuild the rclone remote on a new machine. |
+| Proton TOTP seed | rclone config + Proton Pass | Needed to rebuild the `rclone` remote on a new machine. |
 
 ### Common Troubleshooting Issues
 - **`ERROR ... not mounted / marker gone`** : The code's guard did its job. Check the drive (`findmnt /mnt/immich-hdd /mnt/immich-backup`), fstab, power.
@@ -149,7 +155,7 @@ New machine: install `restic`, `rclone`, `uv`. Get the repo password from **Prot
 
 - The **local restic repo is constructed**, and then **rclone syncs that mirror to Proton Drive**. Allows the local mirror to be made in a stable environment.
 
-- The rclone section of the script is **wrapped around `rclone-sync.py`, a watchdog script**. Proton API is very prone to causing hangs during an rclone hang. The traditional `--timeout` or `--contimeout` flags that rclone has doesn't catch this. The py script account for this, by simply looking at the transfer stats, and restarting any rclone run that appears to be hung.
+- The rclone section of the script is **wrapped around `rclone-sync.py`, a watchdog script**. Proton API is very prone to causing hangs during an `rclone` hang. The traditional `--timeout` or `--contimeout` flags that `rclone` has doesn't catch this. The py script account for this, by simply looking at the transfer stats, and restarting any rclone run that appears to be hung.
     - For specifics on this issue, look at Proton-API-Bridge#8 & go-proton-api#9 PR requests in GitHub. These PRs talk about these issues. As of Dec 2026, these PRs are still un-merged.
     - Basically, Proton's API is still in-beta, which is why the script accounts for this instability.
 

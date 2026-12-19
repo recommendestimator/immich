@@ -1,20 +1,18 @@
 # Immich Home-Lab
-
 Self-hosted Immich photo platform for me & my family.
 
-## Stack
+## What I Used for This
 - Ubuntu
-- Podman/Docker Compose
+- Podman
 - Caddy
-- Tailscale (WireGuard)
+- Tailscale
 - restic
 - rclone
 - Python
 - Bash
 - cron
 
-## Network design
-
+## Network Design
 The outside internet shouldn't be able to access my Immich instance at all:
 
 1.  The container binds to `127.0.0.1:[PORT]:[PORT]` in `compose.yml`, so the app is only reachable from the host itself.
@@ -23,6 +21,6 @@ The outside internet shouldn't be able to access my Immich instance at all:
 
 See `Caddyfile.example`.
 
-## Backup design
+## Backup Design
 
 Three copies, one offsite. Nightly at 03:00, ~1h after Immich's own DB dump.
