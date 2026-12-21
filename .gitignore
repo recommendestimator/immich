@@ -1,8 +1,10 @@
 # Sensitive ENV vars
-.env
+.env*
+!.env.example
 
-# DB files
+# DB files & Cache
 postgres/
+cache/
 
 # Backups and Logs
 Backups/
